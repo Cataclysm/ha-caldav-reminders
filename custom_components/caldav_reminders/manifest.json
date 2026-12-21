@@ -1,0 +1,14 @@
+{
+  "domain": "caldav_reminders",
+  "name": "CalDAV-Erinnerungen",
+  "after_dependencies": ["caldav"],
+  "codeowners": ["@Cataclysm"],
+  "config_flow": true,
+  "documentation": "https://github.com/cataclysm/ha-caldav-reminders",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/cataclysm/ha-caldav-reminders/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}
