@@ -1,7 +1,22 @@
 {
+  "title": "CalDAV Reminders",
   "config": {
-    "step": { "user": { "title": "CalDAV reminders", "description": "Reads the reminders (VALARM) of all events in the configured CalDAV calendars." } },
-    "abort": { "no_caldav": "Set up the CalDAV integration first.", "single_instance_allowed": "Already configured." }
+    "step": {
+      "user": {
+        "title": "CalDAV reminders",
+        "description": "Reads the reminders (VALARM) of all events in the configured CalDAV calendars."
+      }
+    },
+    "abort": {
+      "no_caldav": "Set up the CalDAV integration first.",
+      "single_instance_allowed": "Already configured."
+    }
   },
-  "entity": { "sensor": { "reminders": { "name": "Calendar reminders" } } }
+  "entity": {
+    "sensor": {
+      "reminders": {
+        "name": "Calendar reminders"
+      }
+    }
+  }
 }

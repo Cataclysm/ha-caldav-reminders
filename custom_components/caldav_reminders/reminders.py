@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, time, tzinfo
+from datetime import date, datetime, time, timedelta, tzinfo
 
 import icalendar
 import recurring_ical_events
@@ -20,6 +20,10 @@ class Reminder:
     end: datetime
     all_day: bool
     alarm: datetime
+
+    def shown_until(self, zero_length: timedelta) -> datetime:
+        """The end of the event; an event without a duration counts for zero_length."""
+        return self.end if self.end > self.start else self.start + zero_length
 
 
 def _as_local(value: date | datetime, tz: tzinfo) -> datetime:
@@ -47,8 +51,11 @@ def reminders_from_ics(
             continue
         alarms.set_local_timezone(tz)
         ev_start = _as_local(event.start, tz)
-        ev_end = _as_local(event.end, tz) if event.get("DTEND") or event.get("DURATION") else ev_start
         all_day = not isinstance(event.start, datetime)
+        if event.get("DTEND") or event.get("DURATION"):
+            ev_end = _as_local(event.end, tz)
+        else:  # RFC 5545 3.6.1: a date without an end lasts that day, a time without an end has no duration
+            ev_end = _as_local(event.start + timedelta(days=1), tz) if all_day else ev_start
         uid = str(event.get("UID", ""))
         for alarm_time in alarms.active:
             when = _as_local(alarm_time.trigger, tz)

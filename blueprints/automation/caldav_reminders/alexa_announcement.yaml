@@ -1,0 +1,169 @@
+blueprint:
+  name: "CalDAV Reminders: announce with Alexa"
+  description: >-
+    When the reminder of a calendar event is due, Alexa announces it during the hours you choose and, if you like, sends
+    it to the Alexa app. Events without a reminder never announce anything.
+
+
+    Needs the [CalDAV Reminders](https://github.com/Cataclysm/ha-caldav-reminders) integration and either Home Assistant's
+    Alexa Devices integration or the custom integration Alexa Media Player.
+  domain: automation
+  author: Cataclysm
+  source_url: https://github.com/Cataclysm/ha-caldav-reminders/blob/main/blueprints/automation/caldav_reminders/alexa_announcement.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    announce_entities:
+      name: Alexa Devices
+      description: The announce (or speak) entities of the Alexa Devices integration.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+              integration: alexa_devices
+    media_players:
+      name: Alexa Media Player
+      description: The Echo devices or speaker groups of the Alexa Media Player integration.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: media_player
+              integration: alexa_media
+    push:
+      name: Send to the Alexa app
+      description: Also sends the reminder to the Alexa app, at any hour. Only with Alexa Media Player.
+      default: false
+      selector:
+        boolean:
+    after:
+      name: Announce from
+      default: "07:00:00"
+      selector:
+        time:
+    before:
+      name: Announce until
+      default: "22:00:00"
+      selector:
+        time:
+    calendars:
+      name: Calendars
+      description: Leave empty for all calendars.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: calendar
+    language:
+      name: Language
+      default: en
+      selector:
+        select:
+          options:
+            - label: English
+              value: en
+            - label: Deutsch
+              value: de
+    custom_message:
+      name: Your own text
+      description: >-
+        Leave empty for the built-in text. May use the variables summary, day, time (empty for all-day events) and place,
+        for example "{{ summary }} {{ day }} {{ time }}".
+      default: ""
+      selector:
+        text:
+          multiline: true
+    extra_actions:
+      name: More actions
+      description: Run for every reminder, at any hour. The text is in the variable message.
+      default: []
+      selector:
+        action:
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: event
+    event_type: caldav_reminder
+
+variables:
+  calendars: !input calendars
+  language: !input language
+  announce_entities: !input announce_entities
+  media_players: !input media_players
+  push: !input push
+  summary: "{{ trigger.event.data.summary }}"
+  place: "{{ (trigger.event.data.location or '').split(',')[0] | trim }}"
+  day: >-
+    {% set start = trigger.event.data.start | as_datetime | as_local %}
+    {% set days = (start.date() - now().date()).days %}
+    {% if language == 'de' %}
+      {{ {0: 'heute', 1: 'morgen', 2: 'übermorgen'}.get(days, 'am ' ~ start.strftime('%d.%m.')) }}
+    {% else %}
+      {{ {0: 'today', 1: 'tomorrow'}.get(days, 'on ' ~ start.strftime('%B %-d')) }}
+    {% endif %}
+  time: >-
+    {% set start = trigger.event.data.start | as_datetime | as_local %}
+    {% if trigger.event.data.all_day %}
+    {% elif language == 'de' %}
+      um {{ start.strftime('%H:%M') }} Uhr
+    {% else %}
+      at {{ start.strftime('%-I:%M %p') }}
+    {% endif %}
+  custom_message: !input custom_message
+  message: >-
+    {% if custom_message | string | trim %}
+      {{ custom_message }}
+    {% else %}
+      {{ 'Erinnerung' if language == 'de' else 'Reminder' }}: {{ [trigger.event.data.summary, day, time] | select | join(' ') }}{{ ', ' ~ place if place }}.
+    {% endif %}
+
+conditions:
+  - condition: template
+    value_template: "{{ calendars | length == 0 or trigger.event.data.calendar in calendars }}"
+
+actions:
+  - if:
+      - condition: time
+        after: !input after
+        before: !input before
+    then:
+      - if:
+          - condition: template
+            value_template: "{{ announce_entities | length > 0 }}"
+        then:
+          - action: notify.send_message
+            continue_on_error: true
+            target:
+              entity_id: !input announce_entities
+            data:
+              message: "{{ message }}"
+      - if:
+          - condition: template
+            value_template: "{{ media_players | length > 0 }}"
+        then:
+          - action: notify.alexa_media
+            continue_on_error: true
+            data:
+              message: "{{ message }}"
+              target: !input media_players
+              data:
+                type: announce
+  - if:
+      - condition: template
+        value_template: "{{ push and media_players | length > 0 }}"
+    then:
+      - action: notify.alexa_media
+        continue_on_error: true
+        data:
+          message: "{{ message }}"
+          target: !input media_players
+          data:
+            type: push
+  - choose: []
+    default: !input extra_actions
