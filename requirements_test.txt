@@ -1,0 +1,9 @@
+# Each pytest-homeassistant-custom-component release targets one Home Assistant version; the rest are the versions it pins.
+pytest-homeassistant-custom-component==0.13.375  # Home Assistant 2026.10.4
+habluetooth==7.1.2  # newer releases break that test plugin; Home Assistant pins this one
+home-assistant-frontend==20260930.5
+caldav==3.3.0a1
+icalendar==6.3.1
+vobject==0.9.9
+recurring-ical-events
+ruff

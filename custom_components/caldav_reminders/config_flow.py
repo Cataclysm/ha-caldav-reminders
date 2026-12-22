@@ -16,5 +16,5 @@ class CaldavRemindersConfigFlow(ConfigFlow, domain=DOMAIN):
         if not self.hass.config_entries.async_loaded_entries("caldav"):
             return self.async_abort(reason="no_caldav")
         if user_input is not None:
-            return self.async_create_entry(title="CalDAV-Erinnerungen", data={})
+            return self.async_create_entry(title="CalDAV Reminders", data={})
         return self.async_show_form(step_id="user")

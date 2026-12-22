@@ -1,7 +1,22 @@
 {
+  "title": "CalDAV-Erinnerungen",
   "config": {
-    "step": { "user": { "title": "CalDAV-Erinnerungen", "description": "Liest die Erinnerungen (VALARM) aller Termine der eingerichteten CalDAV-Kalender." } },
-    "abort": { "no_caldav": "Zuerst die CalDAV-Integration einrichten.", "single_instance_allowed": "Bereits eingerichtet." }
+    "step": {
+      "user": {
+        "title": "CalDAV-Erinnerungen",
+        "description": "Liest die Erinnerungen (VALARM) aller Termine der eingerichteten CalDAV-Kalender."
+      }
+    },
+    "abort": {
+      "no_caldav": "Zuerst die CalDAV-Integration einrichten.",
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
   },
-  "entity": { "sensor": { "reminders": { "name": "Kalender-Erinnerungen" } } }
+  "entity": {
+    "sensor": {
+      "reminders": {
+        "name": "Kalender-Erinnerungen"
+      }
+    }
+  }
 }

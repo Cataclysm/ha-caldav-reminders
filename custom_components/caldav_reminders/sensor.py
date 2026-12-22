@@ -11,7 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import ReminderConfigEntry
-from .const import UPCOMING_WINDOW
+from .const import UPCOMING_WINDOW, ZERO_LENGTH_SHOWN
 from .coordinator import ReminderCoordinator
 
 
@@ -40,7 +40,7 @@ class ReminderSensor(CoordinatorEntity[ReminderCoordinator], SensorEntity):
         upcoming: list[dict[str, Any]] = []
         for item in self.coordinator.data or []:
             r = item.reminder
-            if r.alarm <= now < r.end or (r.alarm <= now and r.end <= r.start and now < r.start + UPCOMING_WINDOW):
+            if r.alarm <= now < r.shown_until(ZERO_LENGTH_SHOWN):
                 # several alarms of one occurrence: show the occurrence once, with its latest due alarm
                 due[f"{r.key.rsplit('|', 1)[0]}"] = item.as_dict()
             elif now < r.alarm <= now + UPCOMING_WINDOW:
