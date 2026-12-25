@@ -89,7 +89,7 @@ ha-card.in-box { padding-top:10px; }                                            
 .warn { font-size:12px; line-height:16px; color:var(--warning-color, #ffa600); }
 `;
 
-  // ==== visual editor: the kit =========================================================================
+  // ==== visual editor: the kit ================================================================================
   // The same text in all cards of https://github.com/Cataclysm; change it in one, copy it to all.
   // It draws an option editor from a list of parts, with Home Assistant's own elements (ha-form and its selectors, ha-expansion-panel,
   // the card editors). A part is a field, {grid: fields}, {panel, icon, parts}, {list, …}, {object, parts}, {cards}, {badges} or {visibility}.
@@ -343,7 +343,7 @@ ha-expansion-panel { --expansion-panel-summary-padding:0 8px; --expansion-panel-
       de: {entity: LABEL.de, h_entity: 'Leer: findet sich selbst.', show_upcoming: 'Erinnerungen der nächsten 24 Stunden anzeigen', show_header: 'Kopf anzeigen', h_tap_action: 'Standard: öffnet den Kalender.'},
     });
   })();
-=======
+
   // bring the DOM below `a` in line with `b`, touching only what differs
   function morph(a, b) {
     const A = [...a.childNodes], B = [...b.childNodes];
