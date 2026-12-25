@@ -89,7 +89,7 @@ ha-card.in-box { padding-top:10px; }                                            
 .warn { font-size:12px; line-height:16px; color:var(--warning-color, #ffa600); }
 `;
 
-  // ==== visual editor: the kit ================================================================================
+  // ==== visual editor: the kit =========================================================================
   // The same text in all cards of https://github.com/Cataclysm; change it in one, copy it to all.
   // It draws an option editor from a list of parts, with Home Assistant's own elements (ha-form and its selectors, ha-expansion-panel,
   // the card editors). A part is a field, {grid: fields}, {panel, icon, parts}, {list, …}, {object, parts}, {cards}, {badges} or {visibility}.
@@ -343,6 +343,21 @@ ha-expansion-panel { --expansion-panel-summary-padding:0 8px; --expansion-panel-
       de: {entity: LABEL.de, h_entity: 'Leer: findet sich selbst.', show_upcoming: 'Erinnerungen der nächsten 24 Stunden anzeigen', show_header: 'Kopf anzeigen', h_tap_action: 'Standard: öffnet den Kalender.'},
     });
   })();
+=======
+  // bring the DOM below `a` in line with `b`, touching only what differs
+  function morph(a, b) {
+    const A = [...a.childNodes], B = [...b.childNodes];
+    B.forEach((n, i) => {
+      const o = A[i];
+      if (!o) { a.appendChild(n); return; }
+      if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { a.replaceChild(n, o); return; }
+      if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+      for (const {name} of [...o.attributes]) if (!n.hasAttribute(name)) o.removeAttribute(name);
+      for (const {name, value} of [...n.attributes]) if (o.getAttribute(name) !== value) o.setAttribute(name, value);
+      morph(o, n);
+    });
+    for (const o of A.slice(B.length)) o.remove();
+  }
 
   class CaldavRemindersCard extends HTMLElement {
     static getConfigElement() { return editor(); }
@@ -423,7 +438,7 @@ ha-expansion-panel { --expansion-panel-summary-padding:0 8px; --expansion-panel-
         detail: cfg.title === false ? {} : {name: title, icon: cfg.icon}}));
       const hdr = boxed || cfg.title === false ? '' : `<div class="hdr"><ha-icon icon="${esc(cfg.icon)}"></ha-icon><span>${esc(title)}</span></div>`;
       const html = `<style>${CSS}</style><ha-card class="${boxed ? 'in-box' : ''}">${hdr}${body}</ha-card>`;
-      if (html !== this._html) { this._html = html; this.shadowRoot.innerHTML = html; }
+      if (html !== this._html) { this._html = html; const t = document.createElement('template'); t.innerHTML = html; morph(this.shadowRoot, t.content); }      // the icons do not blink
     }
 
     getCardSize() {
