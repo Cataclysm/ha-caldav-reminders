@@ -93,6 +93,21 @@ ha-card.in-box { padding-top:10px; }                                            
 .warn { font-size:12px; line-height:16px; color:var(--warning-color, #ffa600); }
 `;
 
+  // bring the DOM below `a` in line with `b`, touching only what differs
+  function morph(a, b) {
+    const A = [...a.childNodes], B = [...b.childNodes];
+    B.forEach((n, i) => {
+      const o = A[i];
+      if (!o) { a.appendChild(n); return; }
+      if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { a.replaceChild(n, o); return; }
+      if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+      for (const {name} of [...o.attributes]) if (!n.hasAttribute(name)) o.removeAttribute(name);
+      for (const {name, value} of [...n.attributes]) if (o.getAttribute(name) !== value) o.setAttribute(name, value);
+      morph(o, n);
+    });
+    for (const o of A.slice(B.length)) o.remove();
+  }
+
   class CaldavRemindersCard extends HTMLElement {
     constructor() {
       super();
@@ -171,7 +186,7 @@ ha-card.in-box { padding-top:10px; }                                            
         detail: cfg.title === false ? {} : {name: title, icon: cfg.icon}}));
       const hdr = boxed || cfg.title === false ? '' : `<div class="hdr"><ha-icon icon="${esc(cfg.icon)}"></ha-icon><span>${esc(title)}</span></div>`;
       const html = `<style>${CSS}</style><ha-card class="${boxed ? 'in-box' : ''}">${hdr}${body}</ha-card>`;
-      if (html !== this._html) { this._html = html; this.shadowRoot.innerHTML = html; }
+      if (html !== this._html) { this._html = html; const t = document.createElement('template'); t.innerHTML = html; morph(this.shadowRoot, t.content); }      // the icons do not blink
     }
 
     getCardSize() {
