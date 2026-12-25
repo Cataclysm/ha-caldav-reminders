@@ -32,7 +32,7 @@ To install by hand, copy `custom_components/caldav_reminders` to `/config/custom
 ## The card
 
 The integration adds the card to the dashboard resources itself. In a dashboard, choose **Add card** and search for
-**CalDAV Reminders Card**, or use YAML:
+**CalDAV Reminders Card**; its visual editor has every option. In YAML:
 
 ```yaml
 type: custom:caldav-reminders-card

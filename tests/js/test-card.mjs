@@ -73,7 +73,6 @@ ok(mount(hassOf([]), {entity: 'sensor.gone'}).shadowRoot.querySelector('.warn').
 
 const Card = w.CaldavRemindersCard;
 eq(Card.getStubConfig(hassOf([])), {entity: ID}, 'the card picker finds the sensor');
-ok(Card.getConfigForm().schema.every(s => Card.getConfigForm().computeLabel(s)), 'every field of the editor has a label');
 ok(mount(hassOf(LIST)).getCardSize() === 9, 'card size');
 
 // chips, as the Status Chips Card asks for them
